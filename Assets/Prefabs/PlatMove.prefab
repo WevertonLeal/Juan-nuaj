@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 331353706774355611}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: PointB
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -40,7 +40,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5342300316410153356}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: PointA
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -74,7 +74,7 @@ GameObject:
   - component: {fileID: 7472142026475360199}
   - component: {fileID: 6127708604805182434}
   - component: {fileID: 6939508463617562391}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Plat
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -224,7 +224,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2929226306864054148}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: PlatMove
   m_TagString: Untagged
   m_Icon: {fileID: 0}

@@ -4,6 +4,7 @@ using UnityEngine.Tilemaps;
 
 public class GlitchMap : MonoBehaviour
 {
+    public bool has_wall;
     TilemapCollider2D tmc;
     Tilemap tm;
     float timer = 1.5f;
@@ -18,13 +19,17 @@ public class GlitchMap : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (InputSystem.actions.FindAction("Interact").WasPressedThisFrame())
+        if (has_wall)
         {
-            if(!disabled)
+
+            if (InputSystem.actions.FindAction("Interact").WasPressedThisFrame())
             {
-                disabled = true;
-                tmc.enabled = false;
-                tm.color = new Color(1,0,0,0.5f);
+                if (!disabled)
+                {
+                    disabled = true;
+                    tmc.enabled = false;
+                    tm.color = new Color(1, 0, 0, 0.5f);
+                }
             }
         }
 
@@ -37,7 +42,7 @@ public class GlitchMap : MonoBehaviour
             disabled = false;
             tmc.enabled = true;
             timer = 1.5f;
-                tm.color = new Color(1,0,0,1f);
+            tm.color = new Color(1, 0, 0, 1f);
         }
     }
 }

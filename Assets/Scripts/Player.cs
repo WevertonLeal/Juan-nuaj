@@ -1,24 +1,30 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
-
 public class Player : MonoBehaviour
 {
+    public bool has_tp;
+    public bool has_fall;
+    public static bool cam_fall;
     public Animator ani;
     public Animator aniTp;
     public SpriteRenderer sprite;
+    public SpriteRenderer sprite_telep;
     public Transform teleport_pos;
 
+    public GameObject telep_obj;
+
     public LayerMask floor;
+    public LayerMask platform;
     float xAxis = 0.0f;
     float speed = 5.0f;
 
-    float immuneTimer = 10f;
+    float immuneTimer = 0f;
     Rigidbody2D rb;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        cam_fall = has_fall;
     }
 
     // Update is called once per frame
@@ -34,16 +40,22 @@ public class Player : MonoBehaviour
         {
             rb.gravityScale = 10;
             Vector2 move = InputSystem.actions.FindAction("Move").ReadValue<Vector2>();
-            if (InputSystem.actions.FindAction("Jump").IsPressed() && TpCheck.canTP)
+
+            if (has_tp)
             {
-                if (TpCheck.range < 3.1f)
+                if (InputSystem.actions.FindAction("Jump").IsPressed() && TpCheck.canTP)
                 {
-                    TpCheck.range += 4 * Time.deltaTime;
+                    if (TpCheck.range < 3.1f)
+                    {
+                        TpCheck.range += 4 * Time.deltaTime;
+                        sprite_telep.enabled = true;
+                    }
                 }
-            }
-            if (InputSystem.actions.FindAction("Jump").WasReleasedThisFrame())
-            {
-                Telep();
+
+                if (InputSystem.actions.FindAction("Jump").WasReleasedThisFrame())
+                {
+                    Telep();
+                }
             }
             xAxis = move.x;
             if (xAxis != 0)
@@ -59,18 +71,21 @@ public class Player : MonoBehaviour
         }
     }
 
-    async void Telep()
+    void Telep()
     {
         if (!TpFinalCheck.isOnCelling)
         {
             aniTp.SetTrigger("Change");
-            await Awaitable.WaitForSecondsAsync(0.5f);
+            //await Awaitable.WaitForSecondsAsync(0.5f);
+            sprite_telep.enabled = false;
+            telep_obj.transform.position = teleport_pos.position;
             transform.position = teleport_pos.position;
+            Instantiate(telep_obj);
             TpCheck.range = 1.0f;
         }
         else
         {
-            await Awaitable.WaitForSecondsAsync(0.5f);
+            //await Awaitable.WaitForSecondsAsync(0.5f);
             TpCheck.range = 1.0f;
 
         }
@@ -79,7 +94,7 @@ public class Player : MonoBehaviour
     void FixedUpdate()
     {
         CastRay();
-        if(immuneTimer > 0)
+        if (immuneTimer > 0)
         {
             immuneTimer -= Time.deltaTime;
         }
@@ -89,14 +104,18 @@ public class Player : MonoBehaviour
         }
         rb.linearVelocity = new Vector2(xAxis, 0f) * speed;
 
-        if (rb.position.y > 5)
+        if (has_fall)
         {
-            rb.position = new Vector2(rb.position.x, -4.5f);
-        }
 
-        if (rb.position.y < -5)
-        {
-            rb.position = new Vector2(rb.position.x, 4.5f);
+            if (rb.position.y > 5)
+            {
+                rb.position = new Vector2(rb.position.x, -4.5f);
+            }
+
+            if (rb.position.y < -5)
+            {
+                rb.position = new Vector2(rb.position.x, 4.5f);
+            }
         }
     }
 
@@ -106,9 +125,9 @@ public class Player : MonoBehaviour
         {
             if (collision.gameObject.tag == "Respawn" && immuneTimer <= 0)
             {
-                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+                DeadScreen.DeadBro();
             }
-            if(collision.gameObject.tag == "Power")
+            if (collision.gameObject.tag == "Power")
             {
                 sprite.flipY = true;
                 immuneTimer = 10f;
@@ -121,6 +140,17 @@ public class Player : MonoBehaviour
     {
         RaycastHit2D teleCast = Physics2D.Raycast(transform.position, Vector2.down, 0.7f, floor);
         ani.SetBool("Fall", teleCast.collider == null);
+
+        RaycastHit2D groundCheck = Physics2D.Raycast(transform.position, Vector2.down, 0.7f, platform);
+        bool on_plat = groundCheck.collider != null;
+        if (on_plat)
+        {
+            transform.parent = groundCheck.collider.gameObject.transform;
+        }
+        else
+        {
+            transform.parent = null;
+        }
     }
 
     void OnDrawGizmos()

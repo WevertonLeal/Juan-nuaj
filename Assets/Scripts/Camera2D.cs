@@ -1,11 +1,11 @@
-using NUnit.Framework;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class Camera2D : MonoBehaviour
 {
    public Transform target;
    public static bool isMoving = false;
+
+   
    float xDistance = 0f;
    public static float yDistance = 0f;
    int dir = 0;
@@ -43,7 +43,12 @@ public class Camera2D : MonoBehaviour
             {
                 isMoving = false;
             }
-            
+
+           
+        }
+        if (!Player.cam_fall)
+        {
+            transform.position = new Vector3(transform.position.x,target.position.y,transform.position.z);
         }
     }
 }
